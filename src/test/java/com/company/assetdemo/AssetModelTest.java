@@ -32,6 +32,14 @@ class AssetModelTest {
     Equipment savedEquipment;
     EquipmentComponent savedComponent;
 
+    // сущности второго теста (createServiceRequestWithWorkOrder) — отдельные поля,
+    // чтобы не перезатирать savedSite/savedType/savedEquipment первого теста
+    Site savedSite2;
+    EquipmentType savedType2;
+    Equipment savedEquipment2;
+    ServiceRequest savedServiceRequest;
+    WorkOrder savedWorkOrder;
+
     @Test
     void createAndLoadEquipmentGraph() {
         authenticator.runWithSystem(() -> {
@@ -74,6 +82,50 @@ class AssetModelTest {
         });
     }
 
+    @Test
+    void createServiceRequestWithWorkOrder() {
+        authenticator.runWithSystem(() -> {
+            Site site = dataManager.create(Site.class);
+            site.setName("Площадка СР");
+            EquipmentType type = dataManager.create(EquipmentType.class);
+            type.setName("Компрессор");
+            Equipment eq = dataManager.create(Equipment.class);
+            eq.setSerialNumber("EQ-0002");
+            eq.setName("Компрессор №2");
+            eq.setType(type);
+            eq.setSite(site);
+
+            ServiceRequest sr = dataManager.create(ServiceRequest.class);
+            sr.setNumber("SR-0001");
+            sr.setEquipment(eq);
+            sr.setPriority(RequestPriority.HIGH);
+            sr.setStatus(RequestStatus.NEW);
+            sr.setDescription("## Течь масла\nОбнаружена течь в узле подачи.");
+            sr.setDueDate(LocalDate.now().plusDays(3));
+
+            WorkOrder wo = dataManager.create(WorkOrder.class);
+            wo.setNumber("WO-0001");
+            wo.setServiceRequest(sr);
+            wo.setStage(WorkOrderStage.BACKLOG);
+
+            dataManager.save(site, type, eq, sr, wo);
+            savedSite2 = site;
+            savedType2 = type;
+            savedEquipment2 = eq;
+            savedServiceRequest = sr;
+            savedWorkOrder = wo;
+
+            WorkOrder loaded = dataManager.load(WorkOrder.class)
+                    .query("select w from WorkOrder w where w.number = :n")
+                    .parameter("n", "WO-0001")
+                    .fetchPlan(fp -> fp.addFetchPlan("_base").add("serviceRequest", "_base"))
+                    .one();
+            assertEquals(WorkOrderStage.BACKLOG, loaded.getStage());
+            assertEquals("SR-0001", loaded.getServiceRequest().getNumber());
+            assertNotNull(loaded.getServiceRequest().getCreatedDate());
+        });
+    }
+
     @AfterEach
     void tearDown() {
         authenticator.runWithSystem(() -> {
@@ -81,6 +133,12 @@ class AssetModelTest {
             if (savedEquipment != null) dataManager.remove(savedEquipment);
             if (savedType != null) dataManager.remove(savedType);
             if (savedSite != null) dataManager.remove(savedSite);
+
+            if (savedWorkOrder != null) dataManager.remove(savedWorkOrder);
+            if (savedServiceRequest != null) dataManager.remove(savedServiceRequest);
+            if (savedEquipment2 != null) dataManager.remove(savedEquipment2);
+            if (savedType2 != null) dataManager.remove(savedType2);
+            if (savedSite2 != null) dataManager.remove(savedSite2);
         });
     }
 }

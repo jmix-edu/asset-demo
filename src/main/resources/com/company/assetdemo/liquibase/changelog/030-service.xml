@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="1" author="asset-demo">
+        <createTable tableName="SERVICE_REQUEST">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_SERVICE_REQUEST"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="NUMBER_" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="EQUIPMENT_ID" type="UUID"><constraints nullable="false"/></column>
+            <column name="PRIORITY" type="VARCHAR(255)"/>
+            <column name="STATUS" type="VARCHAR(255)"/>
+            <column name="DESCRIPTION" type="CLOB"/>
+            <column name="DUE_DATE" type="DATE"/>
+            <column name="CLOSED_DATE" type="DATE"/>
+            <column name="CREATED_BY" type="VARCHAR(255)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="SERVICE_REQUEST" baseColumnNames="EQUIPMENT_ID"
+                                 referencedTableName="EQUIPMENT" referencedColumnNames="ID"
+                                 constraintName="FK_SERVICE_REQUEST_ON_EQUIPMENT"/>
+    </changeSet>
+    <changeSet id="2" author="asset-demo">
+        <createTable tableName="WORK_ORDER">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_WORK_ORDER"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="NUMBER_" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="SERVICE_REQUEST_ID" type="UUID"><constraints nullable="false"/></column>
+            <column name="ASSIGNEE_ID" type="UUID"/>
+            <column name="STAGE" type="VARCHAR(255)"/>
+            <column name="PLANNED_START" type="DATE"/>
+            <column name="PLANNED_END" type="DATE"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="WORK_ORDER" baseColumnNames="SERVICE_REQUEST_ID"
+                                 referencedTableName="SERVICE_REQUEST" referencedColumnNames="ID"
+                                 constraintName="FK_WORK_ORDER_ON_SERVICE_REQUEST"/>
+        <addForeignKeyConstraint baseTableName="WORK_ORDER" baseColumnNames="ASSIGNEE_ID"
+                                 referencedTableName="USER_" referencedColumnNames="ID"
+                                 constraintName="FK_WORK_ORDER_ON_ASSIGNEE"/>
+    </changeSet>
+    <changeSet id="3" author="asset-demo">
+        <addColumn tableName="USER_">
+            <column name="SITE_ID" type="UUID"/>
+        </addColumn>
+        <addForeignKeyConstraint baseTableName="USER_" baseColumnNames="SITE_ID"
+                                 referencedTableName="SITE" referencedColumnNames="ID"
+                                 constraintName="FK_USER_ON_SITE"/>
+    </changeSet>
+</databaseChangeLog>

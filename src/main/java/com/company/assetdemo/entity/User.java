@@ -60,6 +60,10 @@ public class User implements JmixUserDetails, HasTimeZone {
     @Column(name = "PASSWORD_CHANGE_REQUIRED")
     private Boolean passwordChangeRequired = false;
 
+    @JoinColumn(name = "SITE_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Site site;
+
     @Transient
     private Collection<? extends GrantedAuthority> authorities;
 
@@ -185,5 +189,13 @@ public class User implements JmixUserDetails, HasTimeZone {
 
     public void setTimeZoneId(final String timeZoneId) {
         this.timeZoneId = timeZoneId;
+    }
+
+    public Site getSite() {
+        return site;
+    }
+
+    public void setSite(final Site site) {
+        this.site = site;
     }
 }
