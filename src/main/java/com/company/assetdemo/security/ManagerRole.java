@@ -50,4 +50,10 @@ public interface ManagerRole {
     @EntityAttributePolicy(entityClass = Site.class, attributes = "*",
             action = EntityAttributePolicyAction.MODIFY)
     void domainEntities();
+
+    // User только на чтение: комбобокс исполнителя в WorkOrder.detail грузит User корневым запросом
+    @EntityPolicy(entityClass = User.class, actions = EntityPolicyAction.READ)
+    @EntityAttributePolicy(entityClass = User.class, attributes = "*",
+            action = EntityAttributePolicyAction.VIEW)
+    void user();
 }
