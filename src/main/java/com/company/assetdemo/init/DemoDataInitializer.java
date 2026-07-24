@@ -122,6 +122,9 @@ public class DemoDataInitializer {
         assignRole(saveContext, ivanov, EngineerRole.CODE);
         assignRole(saveContext, petrov, EngineerRole.CODE);
         assignRole(saveContext, sidorova, ManagerRole.CODE);
+        // доступ к чату AI Tools (код роли проверен в jmix-aitools-flowui-3.0.0.jar:
+        // io.jmix.aitoolsflowui.security.role.AiToolsChatUserRole.CODE)
+        assignRole(saveContext, sidorova, "aitools-chat-user");
 
         // 20 заявок (SR-1001..SR-1020, диапазон 1001+ — чтобы не пересекаться с фикстурами
         // AssetModelTest в общей файловой тестовой БД): первые 6 — гарантированно просроченные
