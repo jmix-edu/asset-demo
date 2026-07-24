@@ -3,6 +3,7 @@ package com.company.assetdemo.init;
 import com.company.assetdemo.entity.*;
 import com.company.assetdemo.security.EngineerRole;
 import com.company.assetdemo.security.ManagerRole;
+import io.jmix.aitoolsflowui.security.role.AiToolsChatUserRole;
 import io.jmix.core.DataManager;
 import io.jmix.core.SaveContext;
 import io.jmix.core.security.SystemAuthenticator;
@@ -10,6 +11,8 @@ import io.jmix.securitydata.entity.RoleAssignmentEntity;
 import io.jmix.security.role.assignment.RoleAssignmentRoleType;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -53,17 +56,26 @@ public class DemoDataInitializer {
     private final DataManager dataManager;
     private final SystemAuthenticator authenticator;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
 
     public DemoDataInitializer(DataManager dataManager,
                                SystemAuthenticator authenticator,
-                               PasswordEncoder passwordEncoder) {
+                               PasswordEncoder passwordEncoder,
+                               Environment environment) {
         this.dataManager = dataManager;
         this.authenticator = authenticator;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
     }
 
     @EventListener(ApplicationStartedEvent.class)
     public void onApplicationStarted() {
+        // в профиле "test" данные наполняет сам тест явным вызовом populateIfEmpty()
+        // на изолированной тестовой БД — автозапуск по ApplicationStartedEvent здесь
+        // не нужен и наполнял бы тестовый datastore до того, как тест готов к этому
+        if (environment.acceptsProfiles(Profiles.of("test"))) {
+            return;
+        }
         authenticator.runWithSystem(this::populateIfEmpty);
     }
 
@@ -101,7 +113,11 @@ public class DemoDataInitializer {
             eq.setName(TYPES[i % TYPES.length][0] + " №" + (i + 1));
             eq.setType(types.get(i % types.size()));
             eq.setSite(sites.get(i % sites.size()));
-            eq.setStatus(i % 5 == 0 ? EquipmentStatus.UNDER_MAINTENANCE : EquipmentStatus.IN_SERVICE);
+            // последняя единица (EQ-1012) — единственная списанная, чтобы статус
+            // DECOMMISSIONED тоже был представлен в демо-данных
+            eq.setStatus(i == 11 ? EquipmentStatus.DECOMMISSIONED
+                                : i % 5 == 0 ? EquipmentStatus.UNDER_MAINTENANCE
+                                : EquipmentStatus.IN_SERVICE);
             eq.setCommissionedDate(LocalDate.now().minusMonths(6L + i * 3));
             equipmentList.add(eq);
             saveContext.saving(eq);
@@ -122,9 +138,8 @@ public class DemoDataInitializer {
         assignRole(saveContext, ivanov, EngineerRole.CODE);
         assignRole(saveContext, petrov, EngineerRole.CODE);
         assignRole(saveContext, sidorova, ManagerRole.CODE);
-        // доступ к чату AI Tools (код роли проверен в jmix-aitools-flowui-3.0.0.jar:
-        // io.jmix.aitoolsflowui.security.role.AiToolsChatUserRole.CODE)
-        assignRole(saveContext, sidorova, "aitools-chat-user");
+        // доступ к чату AI Tools
+        assignRole(saveContext, sidorova, AiToolsChatUserRole.CODE);
 
         // 20 заявок (SR-1001..SR-1020, диапазон 1001+ — чтобы не пересекаться с фикстурами
         // AssetModelTest в общей файловой тестовой БД): первые 6 — гарантированно просроченные

@@ -2,7 +2,7 @@
 <view xmlns="http://jmix.io/schema/flowui/view"
       title="msg://SiteListView.title"
       focusComponent="sitesDataGrid">
-    <data>
+    <data readOnly="true">
         <collection id="sitesDc"
                     class="com.company.assetdemo.entity.Site">
             <fetchPlan extends="_base"/>

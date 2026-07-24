@@ -2,7 +2,7 @@
 <view xmlns="http://jmix.io/schema/flowui/view"
       title="msg://EquipmentTypeListView.title"
       focusComponent="equipmentTypesDataGrid">
-    <data>
+    <data readOnly="true">
         <collection id="equipmentTypesDc"
                     class="com.company.assetdemo.entity.EquipmentType">
             <fetchPlan extends="_base"/>

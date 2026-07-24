@@ -47,4 +47,10 @@
                                  referencedTableName="SITE" referencedColumnNames="ID"
                                  constraintName="FK_USER_ON_SITE"/>
     </changeSet>
+    <changeSet id="4" author="asset-demo">
+        <addUniqueConstraint tableName="SERVICE_REQUEST" columnNames="NUMBER_"
+                             constraintName="IDX_SERVICE_REQUEST_UQ_NUMBER"/>
+        <addUniqueConstraint tableName="WORK_ORDER" columnNames="NUMBER_"
+                             constraintName="IDX_WORK_ORDER_UQ_NUMBER"/>
+    </changeSet>
 </databaseChangeLog>
