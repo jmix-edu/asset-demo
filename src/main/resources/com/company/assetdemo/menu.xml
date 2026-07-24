@@ -5,4 +5,13 @@
         <item view="User.list" title="msg://com.company.assetdemo.view.user/UserListView.title"/>
     </menu>
 
+    <menu id="asset" title="msg://com.company.assetdemo/menu.asset">
+        <item view="Equipment.list"/>
+        <item view="ServiceRequest.list"/>
+        <item view="WorkOrder.list"/>
+        <separator/>
+        <item view="Site.list"/>
+        <item view="EquipmentType.list"/>
+    </menu>
+
 </menu-config>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://ServiceRequestDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="serviceRequestDc"
+                  class="com.company.assetdemo.entity.ServiceRequest">
+            <fetchPlan extends="_base">
+                <property name="equipment" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="serviceRequestDl"/>
+        </instance>
+        <collection id="equipmentsDc"
+                    class="com.company.assetdemo.entity.Equipment">
+            <fetchPlan extends="_base"/>
+            <loader id="equipmentsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Equipment e order by e.serialNumber]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="serviceRequestDc">
+            <textField id="numberField" property="number"/>
+            <entityComboBox id="equipmentField" property="equipment" itemsContainer="equipmentsDc"/>
+            <select id="priorityField" property="priority"/>
+            <select id="statusField" property="status"/>
+            <datePicker id="dueDateField" property="dueDate"/>
+            <datePicker id="closedDateField" property="closedDate"/>
+            <!-- Plain textArea для эфира: на живом занятии заменяем на markdownEditor -->
+            <textArea id="descriptionField" property="description" height="12em"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://WorkOrderListView.title"
+      focusComponent="workOrdersDataGrid">
+    <data readOnly="true">
+        <collection id="workOrdersDc"
+                    class="com.company.assetdemo.entity.WorkOrder">
+            <fetchPlan extends="_base">
+                <property name="serviceRequest" fetchPlan="_base"/>
+                <property name="assignee" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="workOrdersDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from WorkOrder e order by e.number]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="workOrdersDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="workOrdersDataGrid.createAction"/>
+                <button id="editButton" action="workOrdersDataGrid.editAction"/>
+                <button id="removeButton" action="workOrdersDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="workOrdersDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="workOrdersDataGrid"
+                  width="100%"
+                  columnReorderingAllowed="true"
+                  minHeight="20em"
+                  dataContainer="workOrdersDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="number"/>
+                <column property="serviceRequest"/>
+                <column property="assignee"/>
+                <column property="stage"/>
+                <column property="plannedStart"/>
+                <column property="plannedEnd"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

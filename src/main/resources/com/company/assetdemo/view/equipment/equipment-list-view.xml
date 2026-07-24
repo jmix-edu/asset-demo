@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://EquipmentListView.title"
+      focusComponent="equipmentsDataGrid">
+    <data readOnly="true">
+        <collection id="equipmentsDc"
+                    class="com.company.assetdemo.entity.Equipment">
+            <fetchPlan extends="_base">
+                <property name="type" fetchPlan="_base"/>
+                <property name="site" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="equipmentsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Equipment e order by e.serialNumber]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <genericFilter id="genericFilter"
+                       dataLoader="equipmentsDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="equipmentsDataGrid.createAction"/>
+                <button id="editButton" action="equipmentsDataGrid.editAction"/>
+                <button id="removeButton" action="equipmentsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="equipmentsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="equipmentsDataGrid"
+                  width="100%"
+                  columnReorderingAllowed="true"
+                  minHeight="20em"
+                  dataContainer="equipmentsDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="serialNumber"/>
+                <column property="name"/>
+                <column property="type"/>
+                <column property="site"/>
+                <column property="status"/>
+                <column property="commissionedDate"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

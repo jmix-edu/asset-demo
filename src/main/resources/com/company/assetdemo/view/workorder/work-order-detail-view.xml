@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://WorkOrderDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="workOrderDc"
+                  class="com.company.assetdemo.entity.WorkOrder">
+            <fetchPlan extends="_base">
+                <property name="serviceRequest" fetchPlan="_base"/>
+                <property name="assignee" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="workOrderDl"/>
+        </instance>
+        <collection id="serviceRequestsDc"
+                    class="com.company.assetdemo.entity.ServiceRequest">
+            <fetchPlan extends="_base"/>
+            <loader id="serviceRequestsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from ServiceRequest e order by e.number]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="usersDc"
+                    class="com.company.assetdemo.entity.User">
+            <fetchPlan extends="_base"/>
+            <loader id="usersDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from User e order by e.username]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="workOrderDc">
+            <textField id="numberField" property="number"/>
+            <entityComboBox id="serviceRequestField" property="serviceRequest" itemsContainer="serviceRequestsDc"/>
+            <entityComboBox id="assigneeField" property="assignee" itemsContainer="usersDc"/>
+            <select id="stageField" property="stage"/>
+            <datePicker id="plannedStartField" property="plannedStart"/>
+            <datePicker id="plannedEndField" property="plannedEnd"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

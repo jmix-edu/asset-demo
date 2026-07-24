@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://EquipmentDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="equipmentDc"
+                  class="com.company.assetdemo.entity.Equipment">
+            <fetchPlan extends="_base">
+                <property name="type" fetchPlan="_base"/>
+                <property name="site" fetchPlan="_base"/>
+                <property name="components" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="equipmentDl"/>
+            <collection id="componentsDc" property="components"/>
+        </instance>
+        <collection id="typesDc"
+                    class="com.company.assetdemo.entity.EquipmentType">
+            <fetchPlan extends="_base"/>
+            <loader id="typesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from EquipmentType e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="sitesDc"
+                    class="com.company.assetdemo.entity.Site">
+            <fetchPlan extends="_base"/>
+            <loader id="sitesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Site e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="equipmentDc">
+            <textField id="serialNumberField" property="serialNumber"/>
+            <textField id="nameField" property="name"/>
+            <entityComboBox id="typeField" property="type" itemsContainer="typesDc"/>
+            <entityComboBox id="siteField" property="site" itemsContainer="sitesDc"/>
+            <select id="statusField" property="status"/>
+            <datePicker id="commissionedDateField" property="commissionedDate"/>
+        </formLayout>
+        <h4 text="msg://components.title"/>
+        <hbox id="componentsButtonsPanel" classNames="buttons-panel">
+            <button id="componentsCreateButton" action="componentsDataGrid.createAction"/>
+            <button id="componentsEditButton" action="componentsDataGrid.editAction"/>
+            <button id="componentsRemoveButton" action="componentsDataGrid.removeAction"/>
+        </hbox>
+        <dataGrid id="componentsDataGrid"
+                  dataContainer="componentsDc"
+                  width="100%"
+                  minHeight="12em">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns>
+                <column property="name"/>
+                <column property="partNumber"/>
+                <column property="installedDate"/>
+            </columns>
+        </dataGrid>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>
