@@ -1,34 +1,99 @@
-# AssetDemo
+# AssetDemo — демо-стенд Asset Management
 
-This is a web application based on the [Jmix](https://www.jmix.io) framework.
+Демо-приложение на **Джеймикс** (Jmix) для эфира: учёт оборудования на промышленных
+площадках — площадки, оборудование с компонентами, заявки на обслуживание и наряды на
+работы. В приложении также включён чат **AI Tools**, подключённый к локальной модели
+через Ollama.
 
-## Getting Started
+Стенд используется как основа для воркшопа. Агенда: см. `05 Workshops and Lessons/2026-08
+YouTube Workshop/august-workshop-agenda_RU.adoc` в репозитории тренингов
+(`jmix-flowui-trainings`).
 
-The newly created project requires Java 21 and uses the embedded HSQL database.
+## Быстрый старт
 
-Use the following resources to learn more about Jmix:
-* [Jmix Documentation](https://docs.jmix.io)
-* [Online Demo Applications](https://www.jmix.io/live-demo)
-* [Jmix AI Assistant](https://ai-assistant.jmix.io) (also available in the **Jmix AI** tool window of IntelliJ IDEA)
+1. Поднять Ollama и убедиться, что модель `qwen3:8b` уже скачана:
 
-## Development
+   ```bash
+   sudo systemctl enable ollama   # сделать один раз заранее, до эфира
+   ollama serve                   # либо через systemd-юнит, если уже включён автостарт
+   ollama pull qwen3:8b           # один раз, заранее — на самом эфире не тянуть
+   ```
 
-- [Setup](https://docs.jmix.io/jmix/setup.html) your development environment.
-- [Open](https://docs.jmix.io/jmix/studio/project.html#opening-existing-project) the project in the IDE.
-- If you want to use AI agents to develop the application, check out the [Jmix AI Agent Guidelines](https://github.com/jmix-framework/jmix-agent-guidelines) repository.
+2. Запустить приложение:
 
-## Running
+   ```bash
+   ./gradlew bootRun
+   ```
 
-To start the application, use the **AssetDemo Jmix Application** run configuration in your IDE, or run the following command in the project root directory:
+3. Открыть <http://localhost:8080>.
+
+## Пользователи
+
+| Логин | Пароль | Роль | Что видит |
+|---|---|---|---|
+| `admin` | `admin` | Администратор | Все 5 пунктов Asset Management + меню Dynamic Model + чат AI Tools |
+| `ivanov` | `1` | Инженер, площадка «Северная» | Equipment / Requests / Orders (без Sites/Types); пока видит **все** заявки — row-level роль по площадке не реализована (см. ниже) |
+| `petrov` | `1` | Инженер, площадка «Южная» | Аналогично `ivanov`, привязан к другой площадке |
+| `sidorova` | `1` | Менеджер | Всё меню домена + чат AI Tools |
+
+## Демо-данные
+
+Данные создаются идемпотентным инициализатором при первом старте (на пустой БД):
+
+- 3 площадки;
+- 12 единиц оборудования `EQ-1001`…`EQ-1012`, у каждой по 2 компонента;
+- 20 заявок на обслуживание `SR-1001`…`SR-1020`, покрыты все 4 статуса; 6 из них
+  просрочены и не закрыты; в описаниях — markdown-разметка;
+- 10 нарядов на работы `WO-1001`…`WO-1010`, покрыты все 5 стадий.
+
+## Что НАМЕРЕННО не реализовано (блоки для эфира)
+
+Эти пункты оставлены как задачи «сделать вживую» на воркшопе — не баги:
+
+- `markdownEditor` для описания заявки (сейчас обычный `textArea`);
+- `detailLinkRenderer` / `detailButtonRenderer` в гридах;
+- преднастроенный фильтр «просроченные заявки»;
+- row-level роль по площадке (инженеры пока видят вообще все заявки/наряды, а не только
+  по своей площадке — это ожидаемое поведение стартового состояния);
+- динамическая сущность (Dynamic Model);
+- kanban-доска;
+- логика комплектации/раскомплектации оборудования компонентами.
+
+## Риски для эфира
+
+**Производительность AI Tools на этой машине (CPU, без GPU) — под вопросом для лайва.**
+
+Замерено 2026-07-24: тривиальный одиночный ответ модели `qwen3:8b` занимает ~16 секунд
+(~8.3 ток/с на CPU). Ходы с вызовом инструментов (tool calling) будут ощутимо дольше —
+вероятно 30–40+ секунд на реплику. Для живой демонстрации в эфире это может быть
+неприемлемо: тишина на экране по полминуты выглядит как зависание.
+
+Дополнительно: `qwen3:8b` иногда добавляет в ответ паразитный токен `/think` — это
+артефакт модели, не баг интеграции.
+
+Варианты снижения риска перед эфиром:
+- запустить Ollama на машине с GPU или на более мощном железе;
+- взять модель поменьше (потеряется качество ответов, но вырастет скорость);
+- поднять отдельный выделенный Ollama-хост и указать его через
+  `spring.ai.ollama.base-url`;
+- заранее записать fallback-ролик с демонстрацией чата на случай, если в моменте будет
+  тормозить.
+
+## Сброс / пересоздание БД
+
+БД — встроенная HSQL, хранится в `.jmix/`. Чтобы вернуть стенд в чистое стартовое
+состояние (пересоздание схемы + повторная генерация демо-данных):
 
 ```bash
+rm -rf .jmix
 ./gradlew bootRun
 ```
 
-The application will be available at <http://localhost:8080>.
+Полная чистая пересборка (используется перед эфиром или при подозрении на проблему со
+сборкой):
 
-The default user credentials are:
-* Login: `admin`
-* Password: `admin`
-
-**WARNING**: Change admin password and remove `ui.login.defaultUsername` and `ui.login.defaultPassword` application properties when deploying the application to production.
+```bash
+rm -rf .jmix build
+./gradlew clean build
+./gradlew bootRun
+```
