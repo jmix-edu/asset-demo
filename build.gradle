@@ -19,6 +19,13 @@ repositories {
     maven {
         url = 'https://global.repo.jmix.io/repository/public'
     }
+    maven {
+        url = 'https://global.repo.jmix.io/repository/premium'
+        credentials {
+            username rootProject.findProperty('premiumRepoUser')
+            password rootProject.findProperty('premiumRepoPass')
+        }
+    }
 }
 
 dependencies {
@@ -33,6 +40,17 @@ dependencies {
     implementation 'io.jmix.flowui:jmix-flowui-themes'
     implementation 'io.jmix.datatools:jmix-datatools-starter'
     implementation 'io.jmix.datatools:jmix-datatools-flowui-starter'
+
+    // Enterprise add-ons: Dynamic Model, Kanban
+    implementation 'io.jmix.dynmodel:jmix-dynmodel-starter'
+    implementation 'io.jmix.dynmodel:jmix-dynmodel-flowui-starter'
+    implementation 'io.jmix.kanban:jmix-kanban-flowui-starter'
+
+    // AI Tools (free) + Spring AI OpenAI-compatible starter
+    implementation 'io.jmix.aitools:jmix-aitools-starter'
+    implementation 'io.jmix.aitools:jmix-aitools-flowui-starter'
+    implementation 'io.jmix.aitools:jmix-aitools-flowui-data-starter'
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
 
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.vaadin:vaadin-dev'
