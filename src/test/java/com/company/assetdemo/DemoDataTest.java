@@ -84,13 +84,16 @@ class DemoDataTest {
     void tearDown() {
         authenticator.runWithSystem(() -> {
             // 1. Наряды — ссылаются на заявки и на пользователей (assignee)
+            //    'WO-10%' — узкий диапазон демо-данных (WO-1001..WO-1010), не пересекается
+            //    с фикстурами AssetModelTest в общей файловой тестовой БД
             dataManager.load(WorkOrder.class)
-                    .query("e.number like 'WO-%'")
+                    .query("e.number like 'WO-10%'")
                     .list()
                     .forEach(dataManager::remove);
             // 2. Заявки — ссылаются на оборудование
+            //    'SR-10%' — узкий диапазон демо-данных (SR-1001..SR-1020), аналогично WO/EQ
             dataManager.load(ServiceRequest.class)
-                    .query("e.number like 'SR-%'")
+                    .query("e.number like 'SR-10%'")
                     .list()
                     .forEach(dataManager::remove);
             // 3. Назначения ролей — по имени пользователя, до удаления пользователей

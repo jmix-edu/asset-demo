@@ -43,6 +43,12 @@ public class DemoDataInitializer {
             "## Плановый осмотр\nЕжеквартальный осмотр по регламенту `ТО-3`.",
             "## Не запускается\nПри включении срабатывает защита. Журнал ошибок приложу отдельно.",
     };
+    // {username, firstName, lastName} — все RU-имена собраны здесь для лёгкой замены на EN
+    private static final String[][] USERS = {
+            {"ivanov", "Иван", "Иванов"},
+            {"petrov", "Пётр", "Петров"},
+            {"sidorova", "Анна", "Сидорова"},
+    };
 
     private final DataManager dataManager;
     private final SystemAuthenticator authenticator;
@@ -109,40 +115,49 @@ public class DemoDataInitializer {
             }
         }
 
-        User ivanov = createUser(saveContext, "ivanov", "Иван", "Иванов", sites.get(0));
-        User petrov = createUser(saveContext, "petrov", "Пётр", "Петров", sites.get(1));
-        User sidorova = createUser(saveContext, "sidorova", "Анна", "Сидорова", null);
+        // sites.get(0)/(1) — привязка инженеров к площадкам «Северная»/«Южная»; менеджер — без площадки (видит все)
+        User ivanov = createUser(saveContext, USERS[0], sites.get(0));
+        User petrov = createUser(saveContext, USERS[1], sites.get(1));
+        User sidorova = createUser(saveContext, USERS[2], null);
         assignRole(saveContext, ivanov, EngineerRole.CODE);
         assignRole(saveContext, petrov, EngineerRole.CODE);
         assignRole(saveContext, sidorova, ManagerRole.CODE);
 
-        // 20 заявок: 6 просроченных, разные статусы/приоритеты, все площадки
+        // 20 заявок (SR-1001..SR-1020, диапазон 1001+ — чтобы не пересекаться с фикстурами
+        // AssetModelTest в общей файловой тестовой БД): первые 6 — гарантированно просроченные
+        // и незакрытые, оставшиеся 14 — по кругу всех 4 статусов, включая CANCELLED.
         List<ServiceRequest> requests = new ArrayList<>();
-        RequestStatus[] statuses = {RequestStatus.NEW, RequestStatus.IN_PROGRESS,
-                RequestStatus.DONE, RequestStatus.NEW};
+        // первые 6: принудительно NEW/IN_PROGRESS (не DONE/CANCELLED) — иначе просроченных
+        // незакрытых заявок может оказаться меньше 6, если общий цикл статусов «наедет»
+        // на закрывающий статус именно в этом диапазоне
+        RequestStatus[] overdueStatuses = {RequestStatus.NEW, RequestStatus.IN_PROGRESS};
+        // оставшиеся 14: полный цикл по всем статусам, чтобы в демо-данных встречались все 4
+        RequestStatus[] statusCycle = {RequestStatus.NEW, RequestStatus.IN_PROGRESS,
+                RequestStatus.DONE, RequestStatus.CANCELLED};
         RequestPriority[] priorities = RequestPriority.values();
         for (int i = 0; i < 20; i++) {
             ServiceRequest sr = dataManager.create(ServiceRequest.class);
-            sr.setNumber("SR-%04d".formatted(1 + i));
+            sr.setNumber("SR-%04d".formatted(1001 + i));
             sr.setEquipment(equipmentList.get(i % equipmentList.size()));
             sr.setPriority(priorities[i % priorities.length]);
-            sr.setStatus(statuses[i % statuses.length]);
+            sr.setStatus(i < 6 ? overdueStatuses[i % overdueStatuses.length]
+                                : statusCycle[i % statusCycle.length]);
             sr.setDescription(REQUEST_DESCRIPTIONS[i % REQUEST_DESCRIPTIONS.length]);
             // первые 6 незакрытых — просроченные (для live-блока фильтра)
             sr.setDueDate(i < 6 ? LocalDate.now().minusDays(3 + i)
                                 : LocalDate.now().plusDays(2 + i));
-            if (sr.getStatus() == RequestStatus.DONE) {
+            if (sr.getStatus() == RequestStatus.DONE || sr.getStatus() == RequestStatus.CANCELLED) {
                 sr.setClosedDate(LocalDate.now().minusDays(1));
             }
             requests.add(sr);
             saveContext.saving(sr);
         }
 
-        // 10 нарядов по стадиям канбана
+        // 10 нарядов по стадиям канбана (WO-1001..WO-1010 — тот же disjoint-диапазон, что у SR/EQ)
         WorkOrderStage[] stages = WorkOrderStage.values();
         for (int i = 0; i < 10; i++) {
             WorkOrder wo = dataManager.create(WorkOrder.class);
-            wo.setNumber("WO-%04d".formatted(1 + i));
+            wo.setNumber("WO-%04d".formatted(1001 + i));
             wo.setServiceRequest(requests.get(i));
             wo.setAssignee(i % 2 == 0 ? ivanov : petrov);
             wo.setStage(stages[i % stages.length]);
@@ -154,12 +169,11 @@ public class DemoDataInitializer {
         dataManager.save(saveContext);
     }
 
-    private User createUser(SaveContext saveContext, String username,
-                            String firstName, String lastName, Site site) {
+    private User createUser(SaveContext saveContext, String[] userData, Site site) {
         User user = dataManager.create(User.class);
-        user.setUsername(username);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
+        user.setUsername(userData[0]);
+        user.setFirstName(userData[1]);
+        user.setLastName(userData[2]);
         user.setPassword(passwordEncoder.encode("1"));
         user.setActive(true);
         user.setSite(site);
