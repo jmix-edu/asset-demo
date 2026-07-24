@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="1" author="asset-demo">
+        <createTable tableName="SITE">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_SITE"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="NAME" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="REGION" type="VARCHAR(255)"/>
+            <column name="ADDRESS" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2" author="asset-demo">
+        <createTable tableName="EQUIPMENT_TYPE">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_EQUIPMENT_TYPE"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="NAME" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="CODE" type="VARCHAR(255)"/>
+        </createTable>
+        <addUniqueConstraint tableName="EQUIPMENT_TYPE" columnNames="CODE" constraintName="IDX_EQUIPMENT_TYPE_UQ_CODE"/>
+    </changeSet>
+    <changeSet id="3" author="asset-demo">
+        <createTable tableName="EQUIPMENT">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_EQUIPMENT"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="SERIAL_NUMBER" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="NAME" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="TYPE_ID" type="UUID"><constraints nullable="false"/></column>
+            <column name="SITE_ID" type="UUID"><constraints nullable="false"/></column>
+            <column name="STATUS" type="VARCHAR(255)"/>
+            <column name="COMMISSIONED_DATE" type="DATE"/>
+        </createTable>
+        <addUniqueConstraint tableName="EQUIPMENT" columnNames="SERIAL_NUMBER" constraintName="IDX_EQUIPMENT_UQ_SERIAL"/>
+        <addForeignKeyConstraint baseTableName="EQUIPMENT" baseColumnNames="TYPE_ID"
+                                 referencedTableName="EQUIPMENT_TYPE" referencedColumnNames="ID"
+                                 constraintName="FK_EQUIPMENT_ON_TYPE"/>
+        <addForeignKeyConstraint baseTableName="EQUIPMENT" baseColumnNames="SITE_ID"
+                                 referencedTableName="SITE" referencedColumnNames="ID"
+                                 constraintName="FK_EQUIPMENT_ON_SITE"/>
+    </changeSet>
+    <changeSet id="4" author="asset-demo">
+        <createTable tableName="EQUIPMENT_COMPONENT">
+            <column name="ID" type="UUID"><constraints nullable="false" primaryKey="true" primaryKeyName="PK_EQUIPMENT_COMPONENT"/></column>
+            <column name="VERSION" type="INT"><constraints nullable="false"/></column>
+            <column name="NAME" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="PART_NUMBER" type="VARCHAR(255)"/>
+            <column name="INSTALLED_DATE" type="DATE"/>
+            <column name="EQUIPMENT_ID" type="UUID"><constraints nullable="false"/></column>
+        </createTable>
+        <!-- ON DELETE CASCADE — обязательно для композиции: без него удаление Equipment упрётся в FK -->
+        <addForeignKeyConstraint baseTableName="EQUIPMENT_COMPONENT" baseColumnNames="EQUIPMENT_ID"
+                                 referencedTableName="EQUIPMENT" referencedColumnNames="ID"
+                                 constraintName="FK_EQUIPMENT_COMPONENT_ON_EQUIPMENT" onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>
