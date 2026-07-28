@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class DemoDataTest {
 
     private static final List<String> DEMO_SITE_NAMES = List.of(
-            "Площадка «Северная»", "Площадка «Южная»", "Площадка «Волжская»");
-    private static final List<String> DEMO_USERNAMES = List.of("ivanov", "petrov", "sidorova");
+            "North Site", "South Site", "Riverside Site");
+    private static final List<String> DEMO_USERNAMES = List.of("miller", "brown", "davis");
     private static final List<String> DEMO_EQUIPMENT_TYPE_CODES =
             List.of("LATHE", "MILL", "CRANE", "COMPRESSOR");
 

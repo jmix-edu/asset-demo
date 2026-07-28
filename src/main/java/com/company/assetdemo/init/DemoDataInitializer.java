@@ -22,35 +22,35 @@ import java.util.List;
 
 /**
  * Демо-данные стенда. Идемпотентно: если площадки уже есть — ничего не делает.
- * RU-строки собраны в константах — при EN-прогоне эфира заменить только их.
+ * Строковые данные (EN — эфир для международной аудитории) собраны в константах.
  */
 @Component
 public class DemoDataInitializer {
 
     private static final String[][] SITES = {
-            {"Площадка «Северная»", "Самара", "ул. Заводская, 1"},
-            {"Площадка «Южная»", "Самара", "ш. Промышленное, 15"},
-            {"Площадка «Волжская»", "Саратов", "пр. Машиностроителей, 7"},
+            {"North Site", "Michigan", "1 Industrial Ave."},
+            {"South Site", "Michigan", "15 Foundry Rd."},
+            {"Riverside Site", "Ohio", "7 Machinery Blvd."},
     };
     private static final String[][] TYPES = {
-            {"Токарный станок", "LATHE"},
-            {"Фрезерный станок", "MILL"},
-            {"Кран мостовой", "CRANE"},
-            {"Компрессор", "COMPRESSOR"},
+            {"Lathe", "LATHE"},
+            {"Milling machine", "MILL"},
+            {"Overhead crane", "CRANE"},
+            {"Compressor", "COMPRESSOR"},
     };
     private static final String[] COMPONENT_NAMES =
-            {"Шпиндель", "Редуктор", "Электродвигатель", "Панель управления"};
+            {"Spindle", "Gearbox", "Electric motor", "Control panel"};
     private static final String[] REQUEST_DESCRIPTIONS = {
-            "## Течь масла\nОбнаружена течь в узле подачи. **Требуется** замена уплотнителя.",
-            "## Вибрация\nПовышенная вибрация на холостом ходу:\n\n- проверить крепёж\n- проверить подшипники",
-            "## Плановый осмотр\nЕжеквартальный осмотр по регламенту `ТО-3`.",
-            "## Не запускается\nПри включении срабатывает защита. Журнал ошибок приложу отдельно.",
+            "## Oil leak\nLeak detected in the feed unit. Seal replacement **required**.",
+            "## Vibration\nExcessive vibration at idle:\n\n- check mounting bolts\n- check bearings",
+            "## Scheduled inspection\nQuarterly inspection per the `PM-3` maintenance procedure.",
+            "## Does not start\nProtection trips on power-up. Error log to be attached separately.",
     };
-    // {username, firstName, lastName} — все RU-имена собраны здесь для лёгкой замены на EN
+    // {username, firstName, lastName} — демо-данные на EN (эфир для международной аудитории)
     private static final String[][] USERS = {
-            {"ivanov", "Иван", "Иванов"},
-            {"petrov", "Пётр", "Петров"},
-            {"sidorova", "Анна", "Сидорова"},
+            {"miller", "John", "Miller"},
+            {"brown", "Peter", "Brown"},
+            {"davis", "Anna", "Davis"},
     };
 
     private final DataManager dataManager;
@@ -110,7 +110,7 @@ public class DemoDataInitializer {
         for (int i = 0; i < 12; i++) {
             Equipment eq = dataManager.create(Equipment.class);
             eq.setSerialNumber("EQ-%04d".formatted(1001 + i));
-            eq.setName(TYPES[i % TYPES.length][0] + " №" + (i + 1));
+            eq.setName(TYPES[i % TYPES.length][0] + " #" + (i + 1));
             eq.setType(types.get(i % types.size()));
             eq.setSite(sites.get(i % sites.size()));
             // последняя единица (EQ-1012) — единственная списанная, чтобы статус
@@ -131,15 +131,15 @@ public class DemoDataInitializer {
             }
         }
 
-        // sites.get(0)/(1) — привязка инженеров к площадкам «Северная»/«Южная»; менеджер — без площадки (видит все)
-        User ivanov = createUser(saveContext, USERS[0], sites.get(0));
-        User petrov = createUser(saveContext, USERS[1], sites.get(1));
-        User sidorova = createUser(saveContext, USERS[2], null);
-        assignRole(saveContext, ivanov, EngineerRole.CODE);
-        assignRole(saveContext, petrov, EngineerRole.CODE);
-        assignRole(saveContext, sidorova, ManagerRole.CODE);
+        // sites.get(0)/(1) — привязка инженеров к площадкам North/South; менеджер — без площадки (видит все)
+        User miller = createUser(saveContext, USERS[0], sites.get(0));
+        User brown = createUser(saveContext, USERS[1], sites.get(1));
+        User davis = createUser(saveContext, USERS[2], null);
+        assignRole(saveContext, miller, EngineerRole.CODE);
+        assignRole(saveContext, brown, EngineerRole.CODE);
+        assignRole(saveContext, davis, ManagerRole.CODE);
         // доступ к чату AI Tools
-        assignRole(saveContext, sidorova, AiToolsChatUserRole.CODE);
+        assignRole(saveContext, davis, AiToolsChatUserRole.CODE);
 
         // 20 заявок (SR-1001..SR-1020, диапазон 1001+ — чтобы не пересекаться с фикстурами
         // AssetModelTest в общей файловой тестовой БД): первые 6 — гарантированно просроченные
@@ -177,7 +177,7 @@ public class DemoDataInitializer {
             WorkOrder wo = dataManager.create(WorkOrder.class);
             wo.setNumber("WO-%04d".formatted(1001 + i));
             wo.setServiceRequest(requests.get(i));
-            wo.setAssignee(i % 2 == 0 ? ivanov : petrov);
+            wo.setAssignee(i % 2 == 0 ? miller : brown);
             wo.setStage(stages[i % stages.length]);
             wo.setPlannedStart(LocalDate.now().plusDays(i));
             wo.setPlannedEnd(LocalDate.now().plusDays(i + 3));
