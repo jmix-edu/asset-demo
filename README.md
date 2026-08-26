@@ -1,103 +1,104 @@
-# AssetDemo — демо-стенд Asset Management
+# AssetDemo — Asset Management demo stand
 
-Демо-приложение на **Джеймикс** (Jmix) для эфира: учёт оборудования на промышленных
-площадках — площадки, оборудование с компонентами, заявки на обслуживание и наряды на
-работы. В приложении также включён чат **AI Tools**, подключённый к модели
-`z-ai/glm-5.2` через OpenRouter.
+A demo application on **Jmix** built for a broadcast: asset tracking across industrial
+sites — sites, equipment with components, service requests and work orders. The
+application also includes an **AI Tools** chat, connected to the `z-ai/glm-5.2` model
+via OpenRouter.
 
-Эфир — **на английском, для международной аудитории**: все демо-данные и UI — EN,
-русский остаётся только в презентерских материалах (README, раннбук).
+The broadcast is **in English, for an international audience**: all demo data, the UI,
+and the sources in this branch are EN-only.
 
-Стенд используется как основа для воркшопа. Агенда: см. `05 Workshops and Lessons/2026-08
-YouTube Workshop/august-workshop-agenda_RU.adoc` в репозитории тренингов
+The stand is used as the basis for a workshop. Agenda: see `05 Workshops and Lessons/2026-08
+YouTube Workshop/august-workshop-agenda_RU.adoc` in the trainings repository
 (`jmix-flowui-trainings`).
 
-## Быстрый старт
+## Quick start
 
-1. Убедиться, что в окружении есть ключ OpenRouter (в репозиторий он не попадает):
+1. Make sure an OpenRouter key is present in the environment (it never goes into the repository):
 
    ```bash
-   export OPENROUTER_API_KEY=sk-or-...   # уже прописан в ~/.bashrc на машине стенда
+   export OPENROUTER_API_KEY=sk-or-...   # already set in ~/.bashrc on the stand machine
    ```
 
-2. Запустить приложение:
+2. Start the application:
 
    ```bash
    ./gradlew bootRun
    ```
 
-3. Открыть <http://localhost:8080>.
+3. Open <http://localhost:8080>.
 
-Для чата AI Tools нужен интернет (OpenRouter). Ollama больше не требуется.
+The AI Tools chat needs internet access (OpenRouter). Ollama is no longer required.
 
-## Пользователи
+## Users
 
-| Логин | Пароль | Роль | Что видит |
+| Login | Password | Role | What they see |
 |---|---|---|---|
-| `admin` | `admin` | Администратор | Все 5 пунктов Asset Management + меню Dynamic Model + чат AI Tools |
-| `miller` | `1` | Инженер, площадка North Site | Equipment / Requests / Orders (без Sites/Types); пока видит **все** заявки — row-level роль по площадке не реализована (см. ниже) |
-| `brown` | `1` | Инженер, площадка South Site | Аналогично `miller`, привязан к другой площадке |
-| `davis` | `1` | Менеджер | Всё меню домена + чат AI Tools |
+| `admin` | `admin` | Administrator | All 5 Asset Management items + the Dynamic Model menu + AI Tools chat |
+| `miller` | `1` | Engineer, North Site | Equipment / Requests / Orders (no Sites/Types); for now sees **all** requests — a row-level role scoped by site is not implemented (see below) |
+| `brown` | `1` | Engineer, South Site | Same as `miller`, tied to a different site |
+| `davis` | `1` | Manager | The full domain menu + AI Tools chat |
 
-## Демо-данные
+## Demo data
 
-Данные создаются идемпотентным инициализатором при первом старте (на пустой БД):
+Data is created by an idempotent initializer on first start (on an empty DB):
 
-- 3 площадки;
-- 12 единиц оборудования `EQ-1001`…`EQ-1012`, у каждой по 2 компонента;
-- 20 заявок на обслуживание `SR-1001`…`SR-1020`, покрыты все 4 статуса; 6 из них
-  просрочены и не закрыты; в описаниях — markdown-разметка;
-- 10 нарядов на работы `WO-1001`…`WO-1010`, покрыты все 5 стадий.
+- 3 sites;
+- 12 pieces of equipment `EQ-1001`…`EQ-1012`, each with 2 components;
+- 20 service requests `SR-1001`…`SR-1020`, covering all 4 statuses; 6 of them are
+  overdue and not closed; descriptions contain markdown markup;
+- 10 work orders `WO-1001`…`WO-1010`, covering all 5 stages.
 
-## Что НАМЕРЕННО не реализовано (блоки для эфира)
+## Deliberately not implemented (live blocks)
 
-Эти пункты оставлены как задачи «сделать вживую» на воркшопе — не баги:
+These items are left as "build it live" tasks for the workshop — not bugs:
 
-- `markdownEditor` для описания заявки (сейчас обычный `textArea`);
-- `detailLinkRenderer` / `detailButtonRenderer` в гридах;
-- преднастроенный фильтр «просроченные заявки»;
-- row-level роль по площадке (инженеры пока видят вообще все заявки/наряды, а не только
-  по своей площадке — это ожидаемое поведение стартового состояния);
-- динамическая сущность (Dynamic Model);
-- kanban-доска;
-- логика комплектации/раскомплектации оборудования компонентами.
+- `markdownEditor` for the request description (currently a plain `textArea`);
+- `detailLinkRenderer` / `detailButtonRenderer` in the grids;
+- a preconfigured "overdue requests" filter;
+- a row-level role scoped by site (engineers currently see all requests/orders, not
+  just their own site's — this is the expected starting-state behavior);
+- a dynamic entity (Dynamic Model);
+- a kanban board;
+- equipment component assembly/disassembly logic.
 
-## AI Tools: провайдер и риски для эфира
+## AI Tools: provider and current state
 
-**Текущее решение: OpenRouter, модель `z-ai/glm-5.2`** (ключи конфигурации —
-`spring.ai.openai.*`, см. `application.properties`).
+**Current setup: OpenRouter, model `z-ai/glm-5.2`** (configuration keys —
+`spring.ai.openai.*`, see `application.properties`).
 
-Замер 2026-07-28 (реальный вопрос в чате с tool-цепочкой «осмотр сущностей → JPQL →
-ответ»): **~30–37 секунд**, ответ корректный (сверен с данными). Стоимость — доли цента
-за вопрос; остатка на ключе (~$2) хватит на сотни вопросов.
+Measured on 2026-07-28 (a real chat question going through the tool chain "inspect
+entities → JPQL → answer"): **~30–37 seconds**, correct answer (verified against the
+data). Cost is a fraction of a cent per question; the remaining key balance (~$2) is
+enough for hundreds of questions.
 
-Что важно знать:
+Things worth knowing:
 
-- на аккаунте OpenRouter в allow-list только провайдер **z-ai** — модели OpenAI/Anthropic
-  вернут 404 `No allowed providers`, пока не расширены настройки аккаунта;
-- для чата нужен **интернет на стенде**; ключ — только из окружения, на эфире не светить
-  (не открывать `~/.bashrc` и `env` на шаре экрана);
-- 30–37 секунд — это пауза в эфире: планировать заполнение (рассказ о том, что происходит
-  под капотом: осмотр метамодели, генерация и валидация JPQL).
+- the OpenRouter account allow-list only includes the **z-ai** provider — OpenAI/Anthropic
+  models will return 404 `No allowed providers` until the account settings are extended;
+- the chat needs **internet access on the stand**; the key comes only from the
+  environment and must not be exposed on the broadcast (don't open `~/.bashrc` or `env`
+  on screen share);
+- the 30–37 second wait is a pause during the broadcast: plan filler content for it
+  (talk through what's happening under the hood: metamodel inspection, JPQL generation
+  and validation).
 
-**Архив (для истории решения).** Локальная Ollama на этой машине (CPU-only, 0/37 слоёв
-на GPU) нежизнеспособна с обеих сторон, замеры 2026-07-24/28: `qwen3:8b` — 5м45с на один
-LLM-ход, ответ чата не пришёл за 10+ минут; `qwen3:1.7b` — ~2,5 минуты на ответ, но
-модель не вызывает JPQL-тул и отвечает мимо вопроса. Возврат на Ollama имеет смысл только
-с GPU-хостом.
+Local Ollama on this hardware was evaluated and rejected: CPU-only (0/37 layers on GPU),
+measured 2026-07-24/28 — `qwen3:8b` took 5m45s per LLM turn and the chat answer never
+arrived within 10+ minutes; `qwen3:1.7b` answered in ~2.5 minutes but did not call the
+JPQL tool and missed the question. Local Ollama is viable again only with a GPU host.
 
-## Сброс / пересоздание БД
+## Resetting / recreating the database
 
-БД — встроенная HSQL, хранится в `.jmix/`. Чтобы вернуть стенд в чистое стартовое
-состояние (пересоздание схемы + повторная генерация демо-данных):
+The database is embedded HSQL, stored under `.jmix/`. To bring the stand back to a
+clean starting state (schema recreated + demo data regenerated):
 
 ```bash
 rm -rf .jmix
 ./gradlew bootRun
 ```
 
-Полная чистая пересборка (используется перед эфиром или при подозрении на проблему со
-сборкой):
+A full clean rebuild (used before the broadcast or when a build issue is suspected):
 
 ```bash
 rm -rf .jmix build

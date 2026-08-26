@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Демо-данные стенда. Идемпотентно: если площадки уже есть — ничего не делает.
- * Строковые данные (EN — эфир для международной аудитории) собраны в константах.
+ * Demo data for the stand. Idempotent: does nothing if sites already exist.
+ * String data (EN — the broadcast is for an international audience) is collected in constants.
  */
 @Component
 public class DemoDataInitializer {
@@ -46,7 +46,7 @@ public class DemoDataInitializer {
             "## Scheduled inspection\nQuarterly inspection per the `PM-3` maintenance procedure.",
             "## Does not start\nProtection trips on power-up. Error log to be attached separately.",
     };
-    // {username, firstName, lastName} — демо-данные на EN (эфир для международной аудитории)
+    // {username, firstName, lastName} — demo data in EN (the broadcast is for an international audience)
     private static final String[][] USERS = {
             {"miller", "John", "Miller"},
             {"brown", "Peter", "Brown"},
@@ -70,9 +70,9 @@ public class DemoDataInitializer {
 
     @EventListener(ApplicationStartedEvent.class)
     public void onApplicationStarted() {
-        // в профиле "test" данные наполняет сам тест явным вызовом populateIfEmpty()
-        // на изолированной тестовой БД — автозапуск по ApplicationStartedEvent здесь
-        // не нужен и наполнял бы тестовый datastore до того, как тест готов к этому
+        // in the "test" profile, the test itself populates data via an explicit populateIfEmpty()
+        // call against an isolated test DB — auto-run on ApplicationStartedEvent is not needed here
+        // and would populate the test datastore before the test is ready for it
         if (environment.acceptsProfiles(Profiles.of("test"))) {
             return;
         }
@@ -105,7 +105,7 @@ public class DemoDataInitializer {
             saveContext.saving(type);
         }
 
-        // 12 единиц оборудования, равномерно по площадкам и типам, по 2 компонента
+        // 12 pieces of equipment, evenly spread across sites and types, 2 components each
         List<Equipment> equipmentList = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
             Equipment eq = dataManager.create(Equipment.class);
@@ -113,8 +113,8 @@ public class DemoDataInitializer {
             eq.setName(TYPES[i % TYPES.length][0] + " #" + (i + 1));
             eq.setType(types.get(i % types.size()));
             eq.setSite(sites.get(i % sites.size()));
-            // последняя единица (EQ-1012) — единственная списанная, чтобы статус
-            // DECOMMISSIONED тоже был представлен в демо-данных
+            // the last unit (EQ-1012) is the only decommissioned one, so the
+            // DECOMMISSIONED status is also represented in the demo data
             eq.setStatus(i == 11 ? EquipmentStatus.DECOMMISSIONED
                                 : i % 5 == 0 ? EquipmentStatus.UNDER_MAINTENANCE
                                 : EquipmentStatus.IN_SERVICE);
@@ -131,25 +131,25 @@ public class DemoDataInitializer {
             }
         }
 
-        // sites.get(0)/(1) — привязка инженеров к площадкам North/South; менеджер — без площадки (видит все)
+        // sites.get(0)/(1) — engineers tied to the North/South sites; the manager has no site (sees all)
         User miller = createUser(saveContext, USERS[0], sites.get(0));
         User brown = createUser(saveContext, USERS[1], sites.get(1));
         User davis = createUser(saveContext, USERS[2], null);
         assignRole(saveContext, miller, EngineerRole.CODE);
         assignRole(saveContext, brown, EngineerRole.CODE);
         assignRole(saveContext, davis, ManagerRole.CODE);
-        // доступ к чату AI Tools
+        // access to the AI Tools chat
         assignRole(saveContext, davis, AiToolsChatUserRole.CODE);
 
-        // 20 заявок (SR-1001..SR-1020, диапазон 1001+ — чтобы не пересекаться с фикстурами
-        // AssetModelTest в общей файловой тестовой БД): первые 6 — гарантированно просроченные
-        // и незакрытые, оставшиеся 14 — по кругу всех 4 статусов, включая CANCELLED.
+        // 20 service requests (SR-1001..SR-1020, the 1001+ range keeps them disjoint from
+        // AssetModelTest fixtures in the shared file-based test DB): the first 6 are guaranteed
+        // overdue and not closed, the remaining 14 cycle through all 4 statuses, including CANCELLED.
         List<ServiceRequest> requests = new ArrayList<>();
-        // первые 6: принудительно NEW/IN_PROGRESS (не DONE/CANCELLED) — иначе просроченных
-        // незакрытых заявок может оказаться меньше 6, если общий цикл статусов «наедет»
-        // на закрывающий статус именно в этом диапазоне
+        // first 6: forced to NEW/IN_PROGRESS (not DONE/CANCELLED) — otherwise the count of
+        // overdue, not-closed requests could drop below 6 if the general status cycle happens
+        // to land on a closing status within exactly this range
         RequestStatus[] overdueStatuses = {RequestStatus.NEW, RequestStatus.IN_PROGRESS};
-        // оставшиеся 14: полный цикл по всем статусам, чтобы в демо-данных встречались все 4
+        // remaining 14: a full cycle through all statuses so all 4 appear in the demo data
         RequestStatus[] statusCycle = {RequestStatus.NEW, RequestStatus.IN_PROGRESS,
                 RequestStatus.DONE, RequestStatus.CANCELLED};
         RequestPriority[] priorities = RequestPriority.values();
@@ -161,7 +161,7 @@ public class DemoDataInitializer {
             sr.setStatus(i < 6 ? overdueStatuses[i % overdueStatuses.length]
                                 : statusCycle[i % statusCycle.length]);
             sr.setDescription(REQUEST_DESCRIPTIONS[i % REQUEST_DESCRIPTIONS.length]);
-            // первые 6 незакрытых — просроченные (для live-блока фильтра)
+            // the first 6 not-closed requests are overdue (for the live filter block)
             sr.setDueDate(i < 6 ? LocalDate.now().minusDays(3 + i)
                                 : LocalDate.now().plusDays(2 + i));
             if (sr.getStatus() == RequestStatus.DONE || sr.getStatus() == RequestStatus.CANCELLED) {
@@ -171,7 +171,7 @@ public class DemoDataInitializer {
             saveContext.saving(sr);
         }
 
-        // 10 нарядов по стадиям канбана (WO-1001..WO-1010 — тот же disjoint-диапазон, что у SR/EQ)
+        // 10 work orders across kanban stages (WO-1001..WO-1010 — the same disjoint range as SR/EQ)
         WorkOrderStage[] stages = WorkOrderStage.values();
         for (int i = 0; i < 10; i++) {
             WorkOrder wo = dataManager.create(WorkOrder.class);

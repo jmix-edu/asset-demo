@@ -49,7 +49,7 @@
             <column name="INSTALLED_DATE" type="DATE"/>
             <column name="EQUIPMENT_ID" type="UUID"><constraints nullable="false"/></column>
         </createTable>
-        <!-- ON DELETE CASCADE — обязательно для композиции: без него удаление Equipment упрётся в FK -->
+        <!-- ON DELETE CASCADE is mandatory for the composition: without it, deleting Equipment fails on the FK -->
         <addForeignKeyConstraint baseTableName="EQUIPMENT_COMPONENT" baseColumnNames="EQUIPMENT_ID"
                                  referencedTableName="EQUIPMENT" referencedColumnNames="ID"
                                  constraintName="FK_EQUIPMENT_COMPONENT_ON_EQUIPMENT" onDelete="CASCADE"/>

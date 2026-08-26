@@ -11,8 +11,8 @@ import io.jmix.securityflowui.role.annotation.MenuPolicy;
 import io.jmix.securityflowui.role.annotation.ViewPolicy;
 
 /**
- * Менеджер: полный доступ ко всем сущностям домена (оборудование, заявки, наряды, справочники).
- * ВНИМАНИЕ: ui.loginToUi обязателен — без него роль не пустит в UI.
+ * Manager: full access to all domain entities (equipment, service requests, work orders,
+ * reference data). NOTE: ui.loginToUi is mandatory — without it the role can't log into the UI.
  */
 @ResourceRole(name = "Manager", code = ManagerRole.CODE)
 public interface ManagerRole {
@@ -51,7 +51,7 @@ public interface ManagerRole {
             action = EntityAttributePolicyAction.MODIFY)
     void domainEntities();
 
-    // User только на чтение: комбобокс исполнителя в WorkOrder.detail грузит User корневым запросом
+    // User is read-only: the assignee combo box in WorkOrder.detail loads User via a root query
     @EntityPolicy(entityClass = User.class, actions = EntityPolicyAction.READ)
     @EntityAttributePolicy(entityClass = User.class, attributes = "*",
             action = EntityAttributePolicyAction.VIEW)

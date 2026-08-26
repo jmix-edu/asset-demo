@@ -13,10 +13,10 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// по образцу UserTest из болванки: та же аннотация класса — @SpringBootTest +
-// @ActiveProfiles("test") (иначе тест бьёт по основному dev-датастору вместо
-// изолированного тестового) — и способ очистки (явное удаление созданных сущностей
-// в @AfterEach, тестовый datastore файловый и переживает между запусками gradle).
+// Modeled after UserTest from the boilerplate: the same class annotations — @SpringBootTest +
+// @ActiveProfiles("test") (otherwise the test would hit the main dev datastore instead of the
+// isolated test one) — and the same cleanup approach (explicit removal of created entities
+// in @AfterEach, since the test datastore is file-based and persists across gradle runs).
 @SpringBootTest
 @ActiveProfiles("test")
 class AssetModelTest {
@@ -32,8 +32,8 @@ class AssetModelTest {
     Equipment savedEquipment;
     EquipmentComponent savedComponent;
 
-    // сущности второго теста (createServiceRequestWithWorkOrder) — отдельные поля,
-    // чтобы не перезатирать savedSite/savedType/savedEquipment первого теста
+    // entities of the second test (createServiceRequestWithWorkOrder) — separate fields,
+    // so as not to overwrite savedSite/savedType/savedEquipment from the first test
     Site savedSite2;
     EquipmentType savedType2;
     Equipment savedEquipment2;
@@ -44,23 +44,23 @@ class AssetModelTest {
     void createAndLoadEquipmentGraph() {
         authenticator.runWithSystem(() -> {
             Site site = dataManager.create(Site.class);
-            site.setName("Тестовая площадка");
-            site.setRegion("Тест");
+            site.setName("Test Site");
+            site.setRegion("Test");
 
             EquipmentType type = dataManager.create(EquipmentType.class);
-            type.setName("Станок");
+            type.setName("Machine");
             type.setCode("MACHINE");
 
             Equipment eq = dataManager.create(Equipment.class);
             eq.setSerialNumber("EQ-0001");
-            eq.setName("Станок №1");
+            eq.setName("Machine #1");
             eq.setType(type);
             eq.setSite(site);
             eq.setStatus(EquipmentStatus.IN_SERVICE);
             eq.setCommissionedDate(LocalDate.now().minusYears(1));
 
             EquipmentComponent comp = dataManager.create(EquipmentComponent.class);
-            comp.setName("Шпиндель");
+            comp.setName("Spindle");
             comp.setPartNumber("SP-100");
             comp.setEquipment(eq);
 
@@ -76,7 +76,7 @@ class AssetModelTest {
                     .fetchPlan(fp -> fp.addFetchPlan("_base")
                             .add("site", "_base").add("type", "_base").add("components", "_base"))
                     .one();
-            assertEquals("Станок №1", loaded.getName());
+            assertEquals("Machine #1", loaded.getName());
             assertEquals(EquipmentStatus.IN_SERVICE, loaded.getStatus());
             assertEquals(1, loaded.getComponents().size());
         });
@@ -86,12 +86,12 @@ class AssetModelTest {
     void createServiceRequestWithWorkOrder() {
         authenticator.runWithSystem(() -> {
             Site site = dataManager.create(Site.class);
-            site.setName("Площадка СР");
+            site.setName("SR Site");
             EquipmentType type = dataManager.create(EquipmentType.class);
-            type.setName("Компрессор");
+            type.setName("Compressor");
             Equipment eq = dataManager.create(Equipment.class);
             eq.setSerialNumber("EQ-0002");
-            eq.setName("Компрессор №2");
+            eq.setName("Compressor #2");
             eq.setType(type);
             eq.setSite(site);
 
@@ -100,7 +100,7 @@ class AssetModelTest {
             sr.setEquipment(eq);
             sr.setPriority(RequestPriority.HIGH);
             sr.setStatus(RequestStatus.NEW);
-            sr.setDescription("## Течь масла\nОбнаружена течь в узле подачи.");
+            sr.setDescription("## Oil leak\nLeak detected in the feed unit.");
             sr.setDueDate(LocalDate.now().plusDays(3));
 
             WorkOrder wo = dataManager.create(WorkOrder.class);

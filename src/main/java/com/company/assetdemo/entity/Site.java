@@ -30,7 +30,7 @@ public class Site {
     @Column(name = "ADDRESS")
     private String address;
 
-    // стандартные геттеры/сеттеры для всех полей
+    // standard getters/setters for all fields
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public Integer getVersion() { return version; }

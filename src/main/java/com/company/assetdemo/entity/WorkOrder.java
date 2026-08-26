@@ -53,7 +53,7 @@ public class WorkOrder {
         this.stage = stage == null ? null : stage.getId();
     }
 
-    // стандартные геттеры/сеттеры для остальных полей
+    // standard getters/setters for the remaining fields
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public Integer getVersion() { return version; }

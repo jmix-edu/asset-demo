@@ -5,8 +5,8 @@ import com.company.assetdemo.view.main.MainView;
 import com.vaadin.flow.router.Route;
 import io.jmix.flowui.view.*;
 
-// Диалоговый детейл для композиции Equipment.components — не в меню, открывается
-// из вложенного DataGrid на equipment-detail-view.xml (createAction/editAction).
+// Dialog detail view for the Equipment.components composition — not in the menu, opened
+// from the nested DataGrid on equipment-detail-view.xml (createAction/editAction).
 @Route(value = "equipment-components/:id", layout = MainView.class)
 @ViewController(id = "EquipmentComponent.detail")
 @ViewDescriptor(path = "equipment-component-detail-view.xml")

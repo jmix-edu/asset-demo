@@ -11,8 +11,8 @@ import io.jmix.securityflowui.role.annotation.MenuPolicy;
 import io.jmix.securityflowui.role.annotation.ViewPolicy;
 
 /**
- * Инженер: работает со своими заявками и нарядами, справочники — только чтение.
- * ВНИМАНИЕ: ui.loginToUi обязателен — без него роль не пустит в UI.
+ * Engineer: works with their own service requests and work orders; reference data is
+ * read-only. NOTE: ui.loginToUi is mandatory — without it the role can't log into the UI.
  */
 @ResourceRole(name = "Engineer", code = EngineerRole.CODE)
 public interface EngineerRole {
@@ -53,7 +53,7 @@ public interface EngineerRole {
             action = EntityAttributePolicyAction.VIEW)
     void readReference();
 
-    // User только на чтение: комбобокс исполнителя в WorkOrder.detail грузит User корневым запросом
+    // User is read-only: the assignee combo box in WorkOrder.detail loads User via a root query
     @EntityPolicy(entityClass = User.class, actions = EntityPolicyAction.READ)
     @EntityAttributePolicy(entityClass = User.class, attributes = "*",
             action = EntityAttributePolicyAction.VIEW)

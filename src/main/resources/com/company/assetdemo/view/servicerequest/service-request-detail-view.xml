@@ -35,7 +35,7 @@
             <select id="statusField" property="status"/>
             <datePicker id="dueDateField" property="dueDate"/>
             <datePicker id="closedDateField" property="closedDate"/>
-            <!-- Plain textArea для эфира: на живом занятии заменяем на markdownEditor -->
+            <!-- Plain textArea for the broadcast: replaced with markdownEditor live on-air -->
             <textArea id="descriptionField" property="description" height="12em"/>
         </formLayout>
         <hbox id="detailActions">

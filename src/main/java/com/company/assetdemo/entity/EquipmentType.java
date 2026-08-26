@@ -27,7 +27,7 @@ public class EquipmentType {
     @Column(name = "CODE", unique = true)
     private String code;
 
-    // стандартные геттеры/сеттеры для всех полей
+    // standard getters/setters for all fields
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public Integer getVersion() { return version; }
