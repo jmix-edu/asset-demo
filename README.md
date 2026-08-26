@@ -1,7 +1,8 @@
 # AssetDemo — Asset Management demo stand
 
-A demo application on **Jmix** built for a broadcast: asset tracking across industrial
-sites — sites, equipment with components, service requests and work orders. The
+A demo application on **Jmix** built for a broadcast: equipment tracking for a coffee-shop
+chain — sites, machines with components (espresso machines, grinders, refrigerators,
+compressors), service requests and work orders. The
 application also includes an **AI Tools** chat, connected to the `z-ai/glm-5.2` model
 via OpenRouter.
 

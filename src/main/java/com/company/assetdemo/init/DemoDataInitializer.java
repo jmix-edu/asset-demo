@@ -28,21 +28,21 @@ import java.util.List;
 public class DemoDataInitializer {
 
     private static final String[][] SITES = {
-            {"North Site", "Michigan", "1 Industrial Ave."},
-            {"South Site", "Michigan", "15 Foundry Rd."},
-            {"Riverside Site", "Ohio", "7 Machinery Blvd."},
+            {"North Site", "Michigan", "1 Market St."},
+            {"South Site", "Michigan", "15 Station Ave."},
+            {"Riverside Site", "Ohio", "7 Riverwalk Blvd."},
     };
     private static final String[][] TYPES = {
-            {"Lathe", "LATHE"},
-            {"Milling machine", "MILL"},
-            {"Overhead crane", "CRANE"},
+            {"Espresso machine", "ESPRESSO"},
+            {"Coffee grinder", "GRINDER"},
+            {"Refrigerator", "FRIDGE"},
             {"Compressor", "COMPRESSOR"},
     };
     private static final String[] COMPONENT_NAMES =
-            {"Spindle", "Gearbox", "Electric motor", "Control panel"};
+            {"Brew group", "Burr set", "Water pump", "Control panel"};
     private static final String[] REQUEST_DESCRIPTIONS = {
-            "## Oil leak\nLeak detected in the feed unit. Seal replacement **required**.",
-            "## Vibration\nExcessive vibration at idle:\n\n- check mounting bolts\n- check bearings",
+            "## Water leak\nLeak detected under the brew group. Seal replacement **required**.",
+            "## Grinder vibration\nExcessive vibration under load:\n\n- check burr wear\n- check mounting bolts",
             "## Scheduled inspection\nQuarterly inspection per the `PM-3` maintenance procedure.",
             "## Does not start\nProtection trips on power-up. Error log to be attached separately.",
     };

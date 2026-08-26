@@ -29,7 +29,7 @@ class DemoDataTest {
             "North Site", "South Site", "Riverside Site");
     private static final List<String> DEMO_USERNAMES = List.of("miller", "brown", "davis");
     private static final List<String> DEMO_EQUIPMENT_TYPE_CODES =
-            List.of("LATHE", "MILL", "CRANE", "COMPRESSOR");
+            List.of("ESPRESSO", "GRINDER", "FRIDGE", "COMPRESSOR");
 
     @Autowired
     DemoDataInitializer initializer;
