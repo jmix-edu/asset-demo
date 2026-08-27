@@ -22,11 +22,12 @@ public interface ManagerRole {
     void loginToUi();
 
     @MenuPolicy(menuIds = {"Equipment.list", "ServiceRequest.list", "WorkOrder.list",
+            "WorkOrder.kanban",
             "Site.list", "EquipmentType.list"})
     @ViewPolicy(viewIds = {"MainView", "Equipment.list", "Equipment.detail",
             "EquipmentComponent.detail",
             "ServiceRequest.list", "ServiceRequest.detail",
-            "WorkOrder.list", "WorkOrder.detail",
+            "WorkOrder.list", "WorkOrder.detail", "WorkOrder.kanban",
             "Site.list", "Site.detail",
             "EquipmentType.list", "EquipmentType.detail"})
     void views();

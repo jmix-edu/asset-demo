@@ -53,7 +53,9 @@
                 <action id="removeAction" type="list_remove"/>
             </actions>
             <columns resizable="true">
-                <column property="serialNumber"/>
+                <column property="serialNumber">
+                    <detailLinkRenderer viewId="Equipment.detail"/>
+                </column>
                 <column property="name"/>
                 <column property="type"/>
                 <column property="site"/>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:kanban="http://jmix.io/schema/kanban/ui"
+      title="msg://WorkOrderKanbanView.title"
+      focusComponent="workOrdersKanban">
+    <data>
+        <collection id="workOrdersDc"
+                    class="com.company.assetdemo.entity.WorkOrder">
+            <fetchPlan extends="_base">
+                <property name="assignee" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="workOrdersDl">
+                <query>
+                    <![CDATA[select e from WorkOrder e order by e.number]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout expand="workOrdersKanban">
+        <kanban:kanban id="workOrdersKanban"
+                       dataContainer="workOrdersDc"
+                       autoSave="true"
+                       width="100%"
+                       height="100%">
+            <kanban:propertiesMapping id="id"
+                                      status="stage"
+                                      text="number"
+                                      username="assigneeName"
+                                      dueDate="plannedEnd"/>
+            <kanban:columns columnsEnum="com.company.assetdemo.entity.WorkOrderStage"/>
+        </kanban:kanban>
+    </layout>
+</view>

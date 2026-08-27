@@ -1,8 +1,11 @@
 package com.company.assetdemo.entity;
 
 import io.jmix.core.entity.annotation.JmixGeneratedValue;
+import io.jmix.core.metamodel.annotation.DependsOnProperties;
 import io.jmix.core.metamodel.annotation.InstanceName;
 import io.jmix.core.metamodel.annotation.JmixEntity;
+import io.jmix.core.metamodel.annotation.JmixProperty;
+import org.springframework.lang.Nullable;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -44,6 +47,23 @@ public class WorkOrder {
 
     @Column(name = "PLANNED_END")
     private LocalDate plannedEnd;
+
+    /**
+     * Read-only computed name of the assignee, shown on the Kanban card.
+     * Kanban user mappings must be String property paths, never the User entity itself.
+     */
+    @JmixProperty
+    @DependsOnProperties("assignee")
+    @Nullable
+    public String getAssigneeName() {
+        if (assignee == null) {
+            return null;
+        }
+        String first = assignee.getFirstName() != null ? assignee.getFirstName() : "";
+        String last = assignee.getLastName() != null ? assignee.getLastName() : "";
+        String fullName = (first + " " + last).trim();
+        return fullName.isEmpty() ? assignee.getUsername() : fullName;
+    }
 
     public WorkOrderStage getStage() {
         return stage == null ? null : WorkOrderStage.fromId(stage);

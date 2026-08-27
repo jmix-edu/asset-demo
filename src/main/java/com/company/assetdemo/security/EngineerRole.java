@@ -21,16 +21,41 @@ public interface EngineerRole {
     @SpecificPolicy(resources = "ui.loginToUi")
     void loginToUi();
 
-    @MenuPolicy(menuIds = {"Equipment.list", "ServiceRequest.list", "WorkOrder.list"})
-    @ViewPolicy(viewIds = {"MainView", "Equipment.list", "Equipment.detail",
+    @MenuPolicy(menuIds = {
+            "Equipment.list",
+            "ServiceRequest.list",
+            "WorkOrder.list",
+            "WorkOrder.kanban"
+    })
+    @ViewPolicy(viewIds = {
+            "MainView",
+            "Equipment.list",
+            "Equipment.detail",
             "EquipmentComponent.detail",
-            "ServiceRequest.list", "ServiceRequest.detail",
-            "WorkOrder.list", "WorkOrder.detail"})
+            "ServiceRequest.list",
+            "ServiceRequest.detail",
+            "WorkOrder.list",
+            "WorkOrder.detail",
+            "WorkOrder.kanban"
+    })
     void views();
 
+    @EntityAttributePolicy(entityClass = ServiceRequest.class,
+            attributes = "priority", action = EntityAttributePolicyAction.VIEW)
     @EntityPolicy(entityClass = ServiceRequest.class, actions = EntityPolicyAction.ALL)
-    @EntityAttributePolicy(entityClass = ServiceRequest.class, attributes = "*",
-            action = EntityAttributePolicyAction.MODIFY)
+    @EntityAttributePolicy(entityClass = ServiceRequest.class,
+            attributes = {
+                    "id",
+                    "version",
+                    "number",
+                    "equipment",
+                    "status",
+                    "description",
+                    "dueDate",
+                    "closedDate",
+                    "createdBy",
+                    "createdDate"
+            }, action = EntityAttributePolicyAction.MODIFY)
     void serviceRequest();
 
     @EntityPolicy(entityClass = WorkOrder.class,

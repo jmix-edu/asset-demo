@@ -9,6 +9,7 @@
         <item view="Equipment.list" title="msg://com.company.assetdemo.view.equipment/EquipmentListView.title"/>
         <item view="ServiceRequest.list" title="msg://com.company.assetdemo.view.servicerequest/ServiceRequestListView.title"/>
         <item view="WorkOrder.list" title="msg://com.company.assetdemo.view.workorder/WorkOrderListView.title"/>
+        <item view="WorkOrder.kanban" title="msg://com.company.assetdemo.view.workorder/WorkOrderKanbanView.title"/>
         <separator/>
         <item view="Site.list" title="msg://com.company.assetdemo.view.site/SiteListView.title"/>
         <item view="EquipmentType.list" title="msg://com.company.assetdemo.view.equipmenttype/EquipmentTypeListView.title"/>

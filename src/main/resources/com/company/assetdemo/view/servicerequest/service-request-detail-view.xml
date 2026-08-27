@@ -36,7 +36,7 @@
             <datePicker id="dueDateField" property="dueDate"/>
             <datePicker id="closedDateField" property="closedDate"/>
             <!-- Plain textArea for the broadcast: replaced with markdownEditor live on-air -->
-            <textArea id="descriptionField" property="description" height="12em"/>
+            <markdownEditor id="descriptionField" property="description" height="12em" mode="PREVIEW"/>
         </formLayout>
         <hbox id="detailActions">
             <button id="saveAndCloseButton" action="saveCloseAction"/>
