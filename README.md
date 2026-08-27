@@ -1,5 +1,13 @@
 # AssetDemo — Asset Management demo stand
 
+This is the live stand from the **"Jmix 3.0 in Action"** workshop (26.08.2026).
+📺 Recording: https://www.youtube.com/watch?v=0ctyyendjXU · 🗺 Step-by-step walkthrough: [docs/WORKSHOP.md](docs/WORKSHOP.md)
+
+| Tag | Meaning |
+|---|---|
+| `live-base` | the state the broadcast started from |
+| `as-aired-20260826` | everything built during the hour, as aired |
+
 A demo application on **Jmix** built for a broadcast: equipment tracking for a coffee-shop
 chain — sites, machines with components (espresso machines, grinders, refrigerators,
 compressors), service requests and work orders. The
@@ -18,7 +26,7 @@ YouTube Workshop/august-workshop-agenda_RU.adoc` in the trainings repository
 1. Make sure an OpenRouter key is present in the environment (it never goes into the repository):
 
    ```bash
-   export OPENROUTER_API_KEY=sk-or-...   # already set in ~/.bashrc on the stand machine
+   export OPENROUTER_API_KEY=<your OpenRouter key>   # any OpenAI-compatible provider works
    ```
 
 2. Start the application:
@@ -78,8 +86,6 @@ Things worth knowing:
 - the OpenRouter account allow-list only includes the **z-ai** provider — OpenAI/Anthropic
   models will return 404 `No allowed providers` until the account settings are extended;
 - the chat needs **internet access on the stand**; the key comes only from the
-  environment and must not be exposed on the broadcast (don't open `~/.bashrc` or `env`
-  on screen share);
 - the 30–37 second wait is a pause during the broadcast: plan filler content for it
   (talk through what's happening under the hood: metamodel inspection, JPQL generation
   and validation).
