@@ -1,6 +1,6 @@
 # AssetDemo — Asset Management demo stand
 
-This is the live stand from the **"Jmix 3.0 in Action"** workshop (26.08.2026).
+This is the live stand from the **"AI Coding with Engineering Guardrails"** Jmix workshop (26.08.2026).
 📺 Recording: https://www.youtube.com/watch?v=0ctyyendjXU · 🗺 Step-by-step walkthrough: [docs/WORKSHOP.md](docs/WORKSHOP.md)
 
 | Tag | Meaning |

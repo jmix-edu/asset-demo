@@ -1,7 +1,7 @@
-# Jmix 3.0 in Action — Workshop Walkthrough
+# AI Coding with Engineering Guardrails — Workshop Walkthrough
 
-This repository is the live stand from the **"Jmix 3.0 in Action: New Features, AI Agents, and
-Dynamic Data Model"** workshop (August 26, 2026).
+This repository is the live stand from the **"AI Coding with Engineering Guardrails"** Jmix
+workshop (August 26, 2026).
 
 📺 **Recording:** https://www.youtube.com/watch?v=0ctyyendjXU
 
